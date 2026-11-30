@@ -1,0 +1,162 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("STUDENT") // CREATOR | STUDENT
+  isPremium Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  // Compete statistics
+  competeWins    Int @default(0)
+  competeLosses  Int @default(0)
+  competeDraws   Int @default(0)
+  competePoints  Int @default(0)
+
+  testsCreated       Test[]         @relation("CreatorTests")
+  attempts           Attempt[]
+  matchesAsPlayer1   CompeteMatch[] @relation("Player1Matches")
+  matchesAsPlayer2   CompeteMatch[] @relation("Player2Matches")
+}
+
+model Test {
+  id              String   @id @default(cuid())
+  title           String
+  description     String?
+  code            String   @unique
+  durationMinutes Int      @default(30)
+  positiveMark    Float    @default(1.0)
+  negativeMark    Float    @default(0.0)
+  status          String   @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  creatorId       String
+  creator         User     @relation("CreatorTests", fields: [creatorId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  questions Question[]
+  attempts  Attempt[]
+}
+
+model Question {
+  id            String   @id @default(cuid())
+  testId        String
+  test          Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  orderIndex    Int
+  questionText  String
+  explanation   String?
+  correctOption String?  // e.g. "A", "B", "C", "D", "E"
+  imageUrl      String?  // Diagram, X-Ray, chart or clinical image
+  subject       String?  // e.g. "Forensic Medicine", "Anatomy", "Physics"
+  topic         String?  // e.g. "Asphyxial Deaths", "Kinematics"
+  isAiSolved    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  options Option[]
+  answers StudentAnswer[]
+}
+
+model Option {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  key        String   // "A", "B", "C", "D"
+  text       String
+}
+
+model Attempt {
+  id                String    @id @default(cuid())
+  testId            String
+  test              Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
+  studentId         String
+  student           User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  startTime         DateTime  @default(now())
+  submitTime        DateTime?
+  isSubmitted       Boolean   @default(false)
+  score             Float     @default(0.0)
+  correctCount      Int       @default(0)
+  incorrectCount    Int       @default(0)
+  unattemptedCount  Int       @default(0)
+  timeTakenSeconds  Int       @default(0)
+
+  answers StudentAnswer[]
+}
+
+model StudentAnswer {
+  id          String   @id @default(cuid())
+  attemptId   String
+  attempt     Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId  String
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedKey String?  // "A", "B", "C", "D"
+  isCorrect   Boolean?
+
+  @@unique([attemptId, questionId])
+}
+
+model CompeteQuestion {
+  id            String   @id @default(cuid())
+  goal          String   // "MEDICAL_PG" | "MBBS_1ST_PROF" | "FMGE" | "ALL"
+  prof          String   @default("ALL") // "1st Prof", "2nd Prof", "3rd Prof", "Final Prof", "ALL"
+  difficulty    String   @default("MEDIUM") // "EASY" | "MEDIUM" | "HARD"
+  questionText  String
+  subject       String?
+  topic         String?
+  imageUrl      String?
+  options       String   // JSON string: [{ key: "A", text: "..." }, ...]
+  correctOption String   // "A", "B", "C", "D"
+  explanation   String?
+  createdAt     DateTime @default(now())
+}
+
+model CompeteMatch {
+  id                String    @id @default(cuid())
+  code              String    @unique // 6-digit challenge code e.g. "CMP104"
+  goal              String    @default("MEDICAL_PG") // "MEDICAL_PG" | "MBBS_1ST_PROF" | "FMGE"
+  profs             String    @default("ALL") // "1st Prof, 2nd Prof" or "ALL"
+  status            String    @default("WAITING") // "WAITING" | "IN_PROGRESS" | "COMPLETED" | "EXPIRED"
+  isFriendChallenge Boolean   @default(false)
+
+  player1Id         String?
+  player1           User?     @relation("Player1Matches", fields: [player1Id], references: [id], onDelete: SetNull)
+  player1Name       String
+  player1Avatar     String?
+  player1Score      Float?
+  player1TimeSec    Int?
+  player1Answers    String?   // JSON array of selected options
+
+  player2Id         String?
+  player2           User?     @relation("Player2Matches", fields: [player2Id], references: [id], onDelete: SetNull)
+  player2Name       String?
+  player2Avatar     String?
+  player2Score      Float?
+  player2TimeSec    Int?
+  player2Answers    String?   // JSON array of selected options
+  isPlayer2Bot      Boolean   @default(false)
+
+  questionsJson     String    // JSON string of the 5 questions (1 easy, 3 med, 1 hard)
+  winnerResult      String?   // "PLAYER1" | "PLAYER2" | "DRAW" | "UNCONTESTED"
+
+  expiresAt         DateTime?
+  startedAt         DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime  @default(now())
+}
+
+model DailyGameTracker {
+  id         String   @id @default(cuid())
+  userId     String
+  dateString String   // "2026-11-30" (YYYY-MM-DD in IST)
+  gamesCount Int      @default(0)
+
+  @@unique([userId, dateString])
+}
+
