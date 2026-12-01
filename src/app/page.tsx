@@ -4,23 +4,29 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { ALL_EXAMS } from '@/lib/examsData';
+import { ExamEmblem } from '@/components/ExamEmblem';
 import {
-  Sparkles,
   FileUp,
-  BrainCircuit,
   Trophy,
   ArrowRight,
-  CheckCircle2,
-  Users,
-  Clock,
   ShieldCheck,
   PlayCircle,
   FileText,
   Swords,
-  GraduationCap,
   ChevronRight,
+  Clock,
+  CheckCircle2,
 } from 'lucide-react';
-import { ALL_EXAMS } from '@/lib/examsData';
+
+const FEATURED_HOME_EXAMS = [
+  ALL_EXAMS.find((e) => e.slug === 'neet-pg'),
+  ALL_EXAMS.find((e) => e.slug === 'ssc-cgl'),
+  ALL_EXAMS.find((e) => e.slug === 'ibps-po'),
+  ALL_EXAMS.find((e) => e.slug === 'up-police-constable'),
+  ALL_EXAMS.find((e) => e.slug === 'upsc-cse'),
+  ALL_EXAMS.find((e) => e.slug === 'jee-main'),
+].filter((e): e is NonNullable<typeof e> => Boolean(e));
 
 export default function HomePage() {
   const router = useRouter();
@@ -36,236 +42,220 @@ export default function HomePage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-20 pb-24 border-b border-zinc-200 dark:border-zinc-800 bg-radial from-indigo-50/50 via-zinc-50 to-white dark:from-indigo-950/20 dark:via-zinc-950 dark:to-zinc-950">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mb-6 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5" />
-            Next-Gen Assessment & Ranking System
-          </div>
+      {/* Split Hero Section */}
+      <section className="bg-white dark:bg-zinc-950 border-b border-slate-200 dark:border-zinc-800 py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column: Editorial Headline + Actions */}
+          <div className="lg:col-span-7 space-y-6">
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">
+              {ALL_EXAMS.length} Exam Portals • Past Papers • Live Ranking
+            </p>
 
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-zinc-900 dark:text-white max-w-4xl mx-auto leading-[1.15]">
-            Test yourself{' '}
-            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
-              before exam.
-            </span>
-          </h1>
+            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
+              Test yourself before exam.
+            </h1>
 
-          <p className="mt-6 text-lg sm:text-xl text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto font-normal leading-relaxed">
-            Upload raw MCQ test papers in <strong>PDF</strong> or <strong>DOCX</strong> format. Let Gemini AI parse questions, auto-determine answer keys, and conduct live timed assessments with dynamic leaderboard rankings.
-          </p>
+            <p className="text-base sm:text-lg text-slate-600 dark:text-zinc-400 max-w-xl leading-relaxed">
+              Attempt pattern-accurate mock tests and previous year papers, challenge peers in timed 1v1 quizzes, or upload any PDF/DOCX question sheet to run ranked cohort exams.
+            </p>
 
-          {/* Quick Join / Action Form */}
-          <div className="mt-10 max-w-md mx-auto">
-            <form onSubmit={handleJoin} className="flex flex-col sm:flex-row gap-2 shadow-xl shadow-indigo-500/10 rounded-2xl p-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+            {/* Quick Join Code Bar */}
+            <form
+              onSubmit={handleJoin}
+              className="max-w-md flex items-center gap-2 p-1.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800"
+            >
               <input
                 type="text"
-                placeholder="Enter 6-Digit Test Code (e.g. GT4821)"
+                placeholder="Enter test code (e.g. GT4821)"
                 value={testCode}
                 onChange={(e) => setTestCode(e.target.value)}
-                className="flex-1 px-4 py-3 text-sm font-mono uppercase tracking-wider rounded-xl bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                className="flex-1 px-3.5 py-2.5 text-sm font-mono uppercase tracking-wider bg-transparent text-slate-900 dark:text-white placeholder:normal-case placeholder:font-sans placeholder:text-slate-400 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!testCode.trim()}
-                className="px-6 py-3 font-semibold text-sm rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/30 flex items-center justify-center gap-2 disabled:opacity-40 transition-all cursor-pointer"
+                className="px-4 py-2.5 font-semibold text-sm rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 disabled:opacity-40 transition-colors cursor-pointer shrink-0"
               >
-                Join Test
+                <span>Join Test</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2">
-              Have an exam code from your instructor? Enter it above to begin immediately.
-            </p>
-          </div>
 
-          {/* CTAs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            {user?.role === 'CREATOR' ? (
+            {/* Primary CTAs */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                href="/create"
-                className="px-6 py-3 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2 shadow-lg"
+                href="/exams"
+                className="px-5 py-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2"
               >
-                <FileUp className="w-4 h-4" />
-                Upload New MCQ Paper
+                <span>Explore Exams</span>
+                <ChevronRight className="w-4 h-4" />
               </Link>
-            ) : (
+
               <Link
-                href={user ? '/dashboard' : '/auth?mode=register'}
-                className="px-6 py-3 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2 shadow-lg"
+                href="/compete"
+                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-200 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors flex items-center gap-2"
               >
-                <FileUp className="w-4 h-4" />
-                Host Tests as Educator
+                <Swords className="w-4 h-4 text-amber-600" />
+                <span>Compete 1v1</span>
               </Link>
-            )}
 
-            <Link
-              href="/compete"
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm shadow-lg shadow-amber-500/20 flex items-center gap-2 transition-all hover:scale-105"
-            >
-              <Swords className="w-4 h-4" />
-              <span>Compete 1v1 Battle</span>
-              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-            </Link>
-
-            <Link
-              href="/browse"
-              className="px-6 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-2"
-            >
-              <PlayCircle className="w-4 h-4" />
-              Browse Public Tests
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Popular Exam Portals Strip */}
-      <section className="py-8 bg-zinc-100/70 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-            <div className="flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-indigo-600" />
-              <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-900 dark:text-white">
-                Dedicated Exam Portals & Pattern Simulators
-              </h2>
+              <Link
+                href={user?.role === 'CREATOR' || user?.role === 'ADMIN' ? '/create' : '/browse'}
+                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-200 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors flex items-center gap-2"
+              >
+                {user?.role === 'CREATOR' || user?.role === 'ADMIN' ? (
+                  <>
+                    <FileUp className="w-4 h-4 text-blue-600" />
+                    <span>Upload Question Paper</span>
+                  </>
+                ) : (
+                  <>
+                    <PlayCircle className="w-4 h-4 text-blue-600" />
+                    <span>Browse Test Series</span>
+                  </>
+                )}
+              </Link>
             </div>
-            <Link
-              href="/exams"
-              className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
-            >
-              <span>Explore All {ALL_EXAMS.length} Exams</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
 
-          <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none">
-            {ALL_EXAMS.map((ex) => (
-              <Link
-                key={ex.slug}
-                href={`/${ex.slug}`}
-                className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 text-zinc-800 dark:text-zinc-200 text-xs font-semibold shrink-0 shadow-xs hover:scale-105 transition-all"
-              >
-                <span className="text-base">{ex.icon}</span>
-                <span>{ex.shortName}</span>
-                <span className="text-[10px] text-zinc-400 font-mono">({ex.specs.markingScheme})</span>
-              </Link>
-            ))}
+          {/* Right Column: Structured Exam Directory Preview */}
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900 p-5 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-zinc-800">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Popular Exam Simulators
+                </span>
+                <Link
+                  href="/exams"
+                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5"
+                >
+                  <span>All {ALL_EXAMS.length}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              <div className="space-y-2">
+                {FEATURED_HOME_EXAMS.map((exam) => (
+                  <Link
+                    key={exam.slug}
+                    href={`/${exam.slug}`}
+                    className="group flex items-center justify-between gap-3 p-3 rounded-lg bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-blue-500 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <ExamEmblem shortName={exam.shortName} category={exam.category} size="md" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 truncate">
+                          {exam.shortName}
+                        </div>
+                        <div className="text-[11px] text-slate-500 truncate">
+                          {exam.specs.totalQuestions} • {exam.specs.durationText}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="hidden sm:inline-block text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200/80 dark:border-emerald-800">
+                        +{exam.specs.positiveMark} / −{exam.specs.negativeMark}
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4-Step Process Section */}
-      <section className="py-20 bg-zinc-50/50 dark:bg-zinc-900/30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl font-extrabold text-zinc-900 dark:text-white">
-              How GrandTest Works
+      {/* Scrollable Exam Portals Strip */}
+      <section className="py-5 bg-slate-50 dark:bg-zinc-900/50 border-b border-slate-200 dark:border-zinc-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-3 overflow-x-auto scrollbar-none">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0 pr-2 border-r border-slate-200 dark:border-zinc-700">
+            All Portals
+          </span>
+          {ALL_EXAMS.slice(0, 18).map((ex) => (
+            <Link
+              key={ex.slug}
+              href={`/${ex.slug}`}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-500 text-slate-700 dark:text-zinc-200 text-xs font-semibold shrink-0 transition-colors"
+            >
+              <ExamEmblem shortName={ex.shortName} category={ex.category} size="sm" />
+              <span>{ex.shortName}</span>
+            </Link>
+          ))}
+          <Link
+            href="/exams"
+            className="px-3 py-1.5 rounded-lg text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline shrink-0"
+          >
+            +{ALL_EXAMS.length - 18} more →
+          </Link>
+        </div>
+      </section>
+
+      {/* Platform Capabilities — Grounded 3-Column Layout */}
+      <section className="py-16 bg-white dark:bg-zinc-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-10">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Built for serious exam preparation and testing
             </h2>
-            <p className="mt-3 text-zinc-600 dark:text-zinc-400">
-              From unformatted documents to evaluated, ranked student cohorts in under 2 minutes.
+            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-zinc-400">
+              Everything students, educators, and coaching institutes need to convert raw papers into live timed exams.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {/* Step 1 */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm relative">
-              <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center justify-center mb-4">
-                01
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4">
-                <FileUp className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2">Upload File</h3>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Drop your PDF or Word (.docx) exam paper. GrandTest automatically parses questions, options, and formatting.
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm relative">
-              <div className="w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-400 font-bold text-xs flex items-center justify-center mb-4">
-                02
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-violet-50 dark:bg-violet-950/50 flex items-center justify-center text-violet-600 dark:text-violet-400 mb-4">
-                <BrainCircuit className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2">AI or Manual Key</h3>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Let Gemini AI reason and select correct answers with detailed explanations, or set and edit answers yourself.
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm relative">
-              <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center mb-4">
-                03
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-4">
-                <Users className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2">Students Attempt</h3>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Distribute a simple 6-character code. Students take a synchronized, timed test with auto-save & question palettes.
-              </p>
-            </div>
-
-            {/* Step 4 */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm relative">
-              <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold text-xs flex items-center justify-center mb-4">
-                04
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4">
-                <Trophy className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2">Instant Ranking</h3>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Automated negative marking, percentile calculations, speed tie-breaking, and interactive cohort leaderboards.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature Highlights Grid */}
-      <section className="py-20 border-t border-zinc-200 dark:border-zinc-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="flex items-start gap-4">
-              <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 shrink-0">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/40 space-y-3">
+              <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-800 flex items-center justify-center">
                 <FileText className="w-5 h-5" />
               </div>
-              <div>
-                <h4 className="font-bold text-zinc-900 dark:text-white">Zero Re-typing Required</h4>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
-                  Stop manually typing out dozens of MCQs. Upload your school, university, or coaching question sheet directly.
-                </p>
-              </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Upload PDF or Word Sheets
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                Import standard or coaching-formatted 200-question papers directly from PDF or DOCX, complete with diagram paste support and automatic answer key checks.
+              </p>
             </div>
 
-            <div className="flex items-start gap-4">
-              <div className="p-2.5 rounded-xl bg-violet-50 dark:bg-violet-950 text-violet-600 dark:text-violet-400 shrink-0">
-                <BrainCircuit className="w-5 h-5" />
+            <div className="p-6 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/40 space-y-3">
+              <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800 flex items-center justify-center">
+                <Clock className="w-5 h-5" />
               </div>
-              <div>
-                <h4 className="font-bold text-zinc-900 dark:text-white">Gemini 2.5 AI Reasoning</h4>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
-                  Stuck on the answer key? The AI solver evaluates tricky stems, identifies correct options, and supplies student explanations.
-                </p>
-              </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Realistic CBT & Marking Rules
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                Simulate authentic exam timers, question palettes, mark-for-review flags, and exact negative marking rules (+4/−1, +2/−0.50, or +1/−0.33).
+              </p>
             </div>
 
-            <div className="flex items-start gap-4">
-              <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 shrink-0">
-                <ShieldCheck className="w-5 h-5" />
+            <div className="p-6 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/40 space-y-3">
+              <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800 flex items-center justify-center">
+                <Trophy className="w-5 h-5" />
               </div>
-              <div>
-                <h4 className="font-bold text-zinc-900 dark:text-white">Exam Integrity & Security</h4>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
-                  Answers and solutions remain encrypted on the server until student test submission is recorded.
-                </p>
-              </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Cohort Rankings & 1v1 Drills
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                Get immediate percentile scores, speed tie-breakers, and solutions after every submission — or challenge a friend to a 5-question 1v1 quiz.
+              </p>
             </div>
+          </div>
+
+          <div className="mt-10 pt-8 border-t border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-6">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                Answer keys stay server-side until submission
+              </span>
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-blue-600" />
+                Auto-saved student responses
+              </span>
+            </div>
+            <Link href="/create" className="font-semibold text-blue-600 hover:underline flex items-center gap-1">
+              <span>Open Creator Studio</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </section>

@@ -448,34 +448,33 @@ function CompeteContent() {
         {stage === 'LOBBY' && (
           <div className="space-y-6">
             {/* Hero Header */}
-            <div className="text-center relative py-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-amber-500/10 to-orange-500/10 text-amber-600 dark:text-amber-400 border border-amber-300 dark:border-amber-700/60 mb-4 shadow-sm">
-                <Swords className="w-3.5 h-3.5" />
-                Live 1-on-1 Medical Quiz
-              </div>
-              <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white">
-                Compete <span className="text-amber-500">Battle</span>
+            <div className="text-center relative py-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2">
+                1-on-1 Medical Quiz
+              </p>
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Compete 1v1
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto">
-                Two students answer the same 5 high-yield questions, 60 seconds each. Highest score wins points on the weekly leaderboard!
+              <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-zinc-400 max-w-xl mx-auto">
+                Two students answer the same 5 high-yield questions, 60 seconds each. Higher score wins weekly leaderboard points.
               </p>
 
               {/* Daily Limit Badge */}
-              <div className="mt-4 inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs">
+              <div className="mt-4 inline-flex items-center gap-3 px-4 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs">
                 <div className="flex items-center gap-1.5 font-semibold">
-                  <Zap className="w-4 h-4 text-amber-500" />
+                  <Swords className="w-4 h-4 text-amber-600" />
                   <span>
                     {isPremium ? (
-                      <span className="text-emerald-600 dark:text-emerald-400">Unlimited Matches (Premium Active)</span>
+                      <span className="text-emerald-600 dark:text-emerald-400">Unlimited Matches (Pass Pro)</span>
                     ) : (
                       <span>
-                        Daily Free Games: <strong className="text-indigo-600 dark:text-indigo-400">{Math.max(0, 3 - dailyGamesUsed)} / 3 Left</strong>
+                        Daily Free Games: <strong className="text-blue-600 dark:text-blue-400">{Math.max(0, 3 - dailyGamesUsed)} / 3 Left</strong>
                       </span>
                     )}
                   </span>
                 </div>
-                <span className="text-zinc-300 dark:text-zinc-700">•</span>
-                <span className="text-zinc-500">Resets midnight IST</span>
+                <span className="text-slate-300 dark:text-zinc-700">•</span>
+                <span className="text-slate-500">Resets midnight IST</span>
               </div>
             </div>
 
@@ -603,13 +602,13 @@ function CompeteContent() {
             {/* Action Cards: Find My Match & Challenge a Friend */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Find Match Card */}
-              <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-900 to-indigo-950 text-white shadow-lg border border-indigo-800 flex flex-col justify-between">
+              <div className="p-6 rounded-xl bg-slate-900 dark:bg-zinc-900 text-white border border-slate-800 flex flex-col justify-between">
                 <div>
-                  <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center mb-4">
-                    <Swords className="w-5 h-5 text-indigo-300" />
+                  <div className="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center mb-4">
+                    <Swords className="w-5 h-5 text-blue-400" />
                   </div>
                   <h3 className="text-lg font-bold">Random Opponent</h3>
-                  <p className="text-xs text-indigo-200/80 mt-1">
+                  <p className="text-xs text-slate-300 mt-1">
                     Get matched with another student on {goal.replace('_', ' ')} within 5–10 seconds.
                   </p>
                 </div>
@@ -619,9 +618,9 @@ function CompeteContent() {
                     type="button"
                     onClick={startMatchmaking}
                     disabled={loading || (!isPremium && dailyGamesUsed >= 3)}
-                    className="w-full py-3.5 px-4 rounded-xl bg-white text-indigo-900 hover:bg-zinc-100 font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
-                    <span>⚡ Find My Match</span>
+                    <span>Find My Match</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>

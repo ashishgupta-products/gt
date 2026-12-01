@@ -621,7 +621,7 @@ export default function CreateTestPage() {
               <option value="">Custom (Manual Duration & Marks)</option>
               {ALL_EXAMS.map((ex) => (
                 <option key={ex.slug} value={ex.slug}>
-                  {ex.icon} {ex.name} — {ex.specs.markingScheme} ({ex.specs.durationText})
+                  {ex.name} ({ex.categoryLabel}) — {ex.specs.markingScheme}
                 </option>
               ))}
             </select>

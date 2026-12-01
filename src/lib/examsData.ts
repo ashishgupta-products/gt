@@ -1,3 +1,5 @@
+import catalogJson from './examsCatalog.json';
+
 export interface ExamSpec {
   totalQuestions: string;
   durationMinutes: number;
@@ -19,16 +21,21 @@ export interface ExamSubject {
 
 export type ExamCategoryId =
   | 'MEDICAL'
+  | 'NURSING'
   | 'ENGINEERING'
   | 'SSC'
   | 'BANKING'
+  | 'INSURANCE'
   | 'RAILWAYS'
   | 'TEACHING'
   | 'CIVIL_SERVICES'
   | 'DEFENCE'
   | 'STATE_GOVT'
   | 'POLICE'
+  | 'JUDICIARY'
+  | 'REGULATORY'
   | 'MANAGEMENT'
+  | 'PLACEMENT'
   | 'FOUNDATION';
 
 export interface MockSeriesItem {
@@ -97,7 +104,7 @@ export interface ExamItem {
   competeGoal?: 'MEDICAL_PG' | 'MBBS_1ST_PROF' | 'FMGE';
 }
 
-export const ALL_EXAMS: ExamItem[] = [
+export const CORE_DETAILED_EXAMS: ExamItem[] = [
   // =========================================================================
   // MEDICAL & HEALTHCARE
   // =========================================================================
@@ -737,8 +744,8 @@ export const ALL_EXAMS: ExamItem[] = [
     name: 'AIIMS NORCET 2026 (Nursing Officer)',
     shortName: 'AIIMS NORCET',
     tagline: 'Nursing Officer Recruitment Common Eligibility Test (AIIMS & Central Hospitals)',
-    category: 'MEDICAL',
-    categoryLabel: 'Nursing & Allied',
+    category: 'NURSING',
+    categoryLabel: 'Nursing Exams',
     conductingBody: 'AIIMS New Delhi',
     badge: 'Group B Officer',
     icon: '👩‍⚕️',
@@ -784,8 +791,8 @@ export const ALL_EXAMS: ExamItem[] = [
     name: 'AIIMS B.Sc. Nursing & Paramedical',
     shortName: 'AIIMS Nursing UG',
     tagline: 'Undergraduate Entrance for B.Sc. (Hons.) Nursing & Paramedical at AIIMS',
-    category: 'MEDICAL',
-    categoryLabel: 'Nursing & Allied',
+    category: 'NURSING',
+    categoryLabel: 'Nursing Exams',
     conductingBody: 'AIIMS New Delhi',
     badge: 'AIIMS UG',
     icon: '🩹',
@@ -2715,8 +2722,8 @@ export const ALL_EXAMS: ExamItem[] = [
     name: 'LIC AAO & Assistant 2026',
     shortName: 'LIC AAO',
     tagline: 'Life Insurance Corporation Assistant Administrative Officer Selection',
-    category: 'BANKING',
-    categoryLabel: 'Banking & Insurance',
+    category: 'INSURANCE',
+    categoryLabel: 'Insurance Exams',
     conductingBody: 'Life Insurance Corporation of India (LIC)',
     badge: 'Insurance Officer',
     icon: '🛡️',
@@ -3450,11 +3457,192 @@ export const ALL_EXAMS: ExamItem[] = [
   },
 ];
 
+interface CompactCatalogEntry {
+  slug: string;
+  shortName: string;
+  name: string;
+  category: ExamCategoryId;
+  categoryLabel: string;
+  conductingBody: string;
+  totalQuestions: string;
+  durationMinutes: number;
+  positiveMark: number;
+  negativeMark: number;
+  badge: string;
+  isPopular?: boolean;
+  competeGoal?: 'MEDICAL_PG' | 'MBBS_1ST_PROF' | 'FMGE';
+}
+
+const DEFAULT_SUBJECTS_BY_CATEGORY: Record<string, ExamSubject[]> = {
+  SSC: [
+    { name: 'Quantitative Aptitude', weightage: '25%', questionCount: '25 Qs', highYieldTopics: ['Arithmetic & Percentages', 'Geometry & Mensuration', 'Trigonometry & DI'] },
+    { name: 'General Intelligence & Reasoning', weightage: '25%', questionCount: '25 Qs', highYieldTopics: ['Coding-Decoding & Series', 'Syllogism & Analogy', 'Non-Verbal Figures'] },
+    { name: 'English Comprehension', weightage: '25%', questionCount: '25 Qs', highYieldTopics: ['Error Spotting', 'Cloze Test & Comprehension', 'Idioms & Vocabulary'] },
+    { name: 'General Awareness', weightage: '25%', questionCount: '25 Qs', highYieldTopics: ['Static GK & Polity', 'General Science', 'Current Affairs'] },
+  ],
+  BANKING: [
+    { name: 'Reasoning Ability', weightage: '35%', questionCount: '35 Qs', highYieldTopics: ['Floor & Seating Puzzles', 'Syllogism & Inequality', 'Blood Relations & Coding'] },
+    { name: 'Quantitative Aptitude & DI', weightage: '35%', questionCount: '35 Qs', highYieldTopics: ['Data Interpretation', 'Speed Math & Quadratic Eq', 'Arithmetic Word Problems'] },
+    { name: 'English & Financial Awareness', weightage: '30%', questionCount: '30 Qs', highYieldTopics: ['Reading Comprehension', 'Error Detection', 'Banking & RBI Updates'] },
+  ],
+  INSURANCE: [
+    { name: 'Reasoning & Numerical Ability', weightage: '70%', questionCount: '70 Qs', highYieldTopics: ['Puzzles & Seating', 'Data Interpretation', 'Simplification & Arithmetic'] },
+    { name: 'English & Insurance Awareness', weightage: '30%', questionCount: '30 Qs', highYieldTopics: ['Insurance Principles & IRDAI', 'Reading Comprehension & Cloze'] },
+  ],
+  RAILWAYS: [
+    { name: 'General Awareness & Science', weightage: '40%', questionCount: '40 Qs', highYieldTopics: ['NCERT Class 9–10 Science', 'Current Affairs & Polity', 'Railway Trivia & Static GK'] },
+    { name: 'Mathematics', weightage: '30%', questionCount: '30 Qs', highYieldTopics: ['Number System & BODMAS', 'Time, Work, Speed & Mensuration'] },
+    { name: 'General Intelligence & Reasoning', weightage: '30%', questionCount: '30 Qs', highYieldTopics: ['Statement-Conclusion', 'Analogy & Venn Diagrams'] },
+  ],
+  TEACHING: [
+    { name: 'Child Development & Pedagogy', weightage: '25%', questionCount: '30 Qs', highYieldTopics: ['Piaget, Vygotsky & Kohlberg', 'Inclusive Education', 'NEP 2020 & NCF'] },
+    { name: 'Languages (Hindi & English)', weightage: '35%', questionCount: '60 Qs', highYieldTopics: ['Unseen Passages', 'Language Pedagogy & Grammar'] },
+    { name: 'Subject Domain / Content', weightage: '40%', questionCount: '60 Qs', highYieldTopics: ['NCERT Core Syllabus', 'Subject Teaching Methodology'] },
+  ],
+  CIVIL_SERVICES: [
+    { name: 'Polity, Economy & Governance', weightage: '35%', questionCount: '35 Qs', highYieldTopics: ['Indian Constitution', 'Monetary Policy & Budgeting', 'International Relations'] },
+    { name: 'History, Geography & Environment', weightage: '40%', questionCount: '40 Qs', highYieldTopics: ['Modern Freedom Struggle', 'Monsoon, Soils & Mapping', 'Ecology & Conventions'] },
+    { name: 'Science, Tech & Current Affairs', weightage: '25%', questionCount: '25 Qs', highYieldTopics: ['Space, Biotech & AI', 'Government Schemes & PIB'] },
+  ],
+  STATE_GOVT: [
+    { name: 'State Specific GK & General Studies', weightage: '45%', questionCount: '45–65 Qs', highYieldTopics: ['State History, Geography & Budget', 'Indian Polity & Constitution', 'Current Affairs'] },
+    { name: 'General Hindi / Regional Language & Maths', weightage: '30%', questionCount: '30–45 Qs', highYieldTopics: ['Grammar & Comprehension', 'Elementary Arithmetic & DI'] },
+    { name: 'Reasoning & General Science', weightage: '25%', questionCount: '25–40 Qs', highYieldTopics: ['Analytical Reasoning', 'Daily Science & Computers'] },
+  ],
+  POLICE: [
+    { name: 'General Knowledge & Law/Constitution', weightage: '40%', questionCount: '40 Qs', highYieldTopics: ['Constitutional Articles & Current Affairs', 'State GK & Everyday Science'] },
+    { name: 'Mental Aptitude & Reasoning', weightage: '35%', questionCount: '35 Qs', highYieldTopics: ['Police Decision Scenarios', 'Coding, Series & Non-Verbal'] },
+    { name: 'Numerical Ability / Hindi', weightage: '25%', questionCount: '25 Qs', highYieldTopics: ['Arithmetic Basics & Mensuration', 'Language Grammar'] },
+  ],
+  ENGINEERING: [
+    { name: 'Core Engineering / Technical Domain', weightage: '65%', questionCount: '65 Qs', highYieldTopics: ['Core Discipline Concepts', 'Standard Formulas & Problem Solving', 'Applied Engineering Design'] },
+    { name: 'Engineering Mathematics & Reasoning', weightage: '20%', questionCount: '20 Qs', highYieldTopics: ['Linear Algebra, Calculus & Probability', 'Analytical & Spatial Reasoning'] },
+    { name: 'General Awareness & Aptitude', weightage: '15%', questionCount: '15 Qs', highYieldTopics: ['Science Updates & Technical Codes', 'Verbal & Numerical Aptitude'] },
+  ],
+  DEFENCE: [
+    { name: 'Mathematics & Numerical Ability', weightage: '35%', questionCount: '35 Qs', highYieldTopics: ['Trigonometry, Geometry & Algebra', 'Arithmetic & Mensuration'] },
+    { name: 'English & Verbal Aptitude', weightage: '30%', questionCount: '30 Qs', highYieldTopics: ['Grammar, Idioms & Ordering of Sentences', 'Reading Comprehension'] },
+    { name: 'General Knowledge & Defence Current Affairs', weightage: '35%', questionCount: '35 Qs', highYieldTopics: ['Physics/Science Basics', 'History, Geography & Defence Exercises'] },
+  ],
+  MEDICAL: [
+    { name: 'Pre & Para-Clinical Sciences', weightage: '40%', questionCount: '40 Qs', highYieldTopics: ['Anatomy, Physiology & Biochemistry', 'Pathology, Pharmacology & Microbiology'] },
+    { name: 'Clinical Medicine & Surgery', weightage: '60%', questionCount: '60 Qs', highYieldTopics: ['Clinical Vignette Management', 'OBG, Pediatrics & Emergency Protocols'] },
+  ],
+  NURSING: [
+    { name: 'Medical-Surgical & Critical Care Nursing', weightage: '40%', questionCount: '40 Qs', highYieldTopics: ['ICU Protocols, Fluids & ABG', 'Perioperative & Cardiac Nursing', 'Drug Calculations'] },
+    { name: 'OBG, Pediatrics & Community Health', weightage: '40%', questionCount: '40 Qs', highYieldTopics: ['Maternal & Neonatal Care', 'Immunization & National Health Programs'] },
+    { name: 'Fundamentals, Aptitude & GK', weightage: '20%', questionCount: '20 Qs', highYieldTopics: ['Nursing Procedures & Instruments', 'Basic Reasoning & Healthcare GK'] },
+  ],
+  JUDICIARY: [
+    { name: 'Substantive & Procedural Laws', weightage: '55%', questionCount: '80 Qs', highYieldTopics: ['BNS / IPC, BNSS / CrPC, BSA / Evidence', 'CPC, Contract Act & Constitutional Law'] },
+    { name: 'Local Laws, Legal Reasoning & GK', weightage: '45%', questionCount: '70 Qs', highYieldTopics: ['Landmark Supreme Court Judgments', 'Legal Maxims, English & Current Affairs'] },
+  ],
+  REGULATORY: [
+    { name: 'Quantitative Aptitude, Reasoning & English', weightage: '50%', questionCount: '50 Qs', highYieldTopics: ['DI & High-Level Reasoning', 'Reading Comprehension & Grammar'] },
+    { name: 'Finance, Economics, GA & Domain Paper', weightage: '50%', questionCount: '50 Qs', highYieldTopics: ['SEBI/RBI/NABARD Regulations', 'Economic Survey, Budget & Management'] },
+  ],
+  MANAGEMENT: [
+    { name: 'Verbal Ability & Reading Comprehension', weightage: '34%', questionCount: '24 Qs', highYieldTopics: ['Critical Reasoning & Inference RCs', 'Para Jumbles & Grammar'] },
+    { name: 'Logical Reasoning & Data Interpretation', weightage: '33%', questionCount: '20 Qs', highYieldTopics: ['Arrangements, Sets & Caselets', 'Charts & Graphs'] },
+    { name: 'Quantitative Aptitude / Domain', weightage: '33%', questionCount: '22 Qs', highYieldTopics: ['Arithmetic, Algebra & Geometry', 'Modern Math'] },
+  ],
+  PLACEMENT: [
+    { name: 'Quantitative & Logical Aptitude', weightage: '45%', questionCount: '45 Qs', highYieldTopics: ['Time-Speed-Work, P&C, Probability', 'Data Sufficiency & Seating'] },
+    { name: 'Domain / Coding / Accounting', weightage: '35%', questionCount: '35 Qs', highYieldTopics: ['DSA, DBMS, OS & SQL / Accounting Standards', 'Debugging & Pseudo-code'] },
+    { name: 'Verbal & Communication', weightage: '20%', questionCount: '20 Qs', highYieldTopics: ['Business English & Comprehension', 'Sentence Correction'] },
+  ],
+};
+
+function formatDuration(mins: number): string {
+  if (mins >= 60 && mins % 60 === 0) {
+    const hrs = mins / 60;
+    return `${hrs} ${hrs === 1 ? 'Hour' : 'Hours'} (${mins} Minutes)`;
+  }
+  return `${mins} Minutes`;
+}
+
+function hydrateExamEntry(raw: CompactCatalogEntry): ExamItem {
+  const negPct =
+    raw.negativeMark <= 0
+      ? '0% (No Negative Marking)'
+      : `${Math.round((raw.negativeMark / raw.positiveMark) * 100)}% Negative Penalty`;
+
+  const subjects =
+    DEFAULT_SUBJECTS_BY_CATEGORY[raw.category] || DEFAULT_SUBJECTS_BY_CATEGORY.SSC;
+
+  return {
+    slug: raw.slug,
+    name: raw.name,
+    shortName: raw.shortName,
+    tagline: `${raw.shortName} Mock Tests, Previous Year Papers, Pattern & Syllabus`,
+    category: raw.category,
+    categoryLabel: raw.categoryLabel,
+    conductingBody: raw.conductingBody,
+    badge: raw.badge,
+    icon: raw.shortName.slice(0, 2).toUpperCase(),
+    accentColor: 'blue',
+    bgGradient: 'from-slate-800 to-slate-950',
+    description: `${raw.name} conducted by ${raw.conductingBody}. Practice timed full-length mock tests, subject drills, and previous year question papers following the official ${raw.totalQuestions} (${raw.durationMinutes} min) pattern.`,
+    aspirantsCount: raw.isPopular ? 'Active Cohort' : undefined,
+    isPopular: raw.isPopular,
+    specs: {
+      totalQuestions: raw.totalQuestions,
+      durationMinutes: raw.durationMinutes,
+      durationText: formatDuration(raw.durationMinutes),
+      markingScheme: `+${raw.positiveMark} Correct • ${raw.negativeMark > 0 ? `−${raw.negativeMark} Incorrect` : '0 Negative'}`,
+      positiveMark: raw.positiveMark,
+      negativeMark: raw.negativeMark,
+      negativePercentage: negPct,
+      examMode: 'CBT / Objective OMR',
+      frequency: 'Annual / Recruitment Cycle',
+    },
+    highYieldSubjects: subjects,
+    patternOverview: {
+      questionFormat: `Objective MCQs following the official ${raw.shortName} exam pattern.`,
+      sections: subjects.map((s) => s.name).join(', '),
+      languages: ['English', 'Hindi'],
+      passCriteria: `Category-wise merit cutoff declared by ${raw.conductingBody}.`,
+    },
+    strategyTips: [
+      `Solve at least 5 recent ${raw.shortName} previous year papers under strict ${raw.durationMinutes}-minute timing before attempting full difficulty mocks.`,
+      raw.negativeMark > 0
+        ? `Manage negative marking (−${raw.negativeMark}) carefully by skipping uncertain two-way guesses in the first pass.`
+        : `Because ${raw.shortName} has zero negative marking, ensure every single question is answered before final submission.`,
+    ],
+    faqs: [
+      {
+        question: `What is the marking scheme for ${raw.shortName}?`,
+        answer: `Correct answers award +${raw.positiveMark} marks${raw.negativeMark > 0 ? `, while incorrect answers carry a deduction of ${raw.negativeMark} marks` : ' with zero negative marking'}.`,
+      },
+      {
+        question: `Can I upload my own ${raw.shortName} PDF or DOCX paper on GrandTest?`,
+        answer: `Yes! Click "Host ${raw.shortName} Test" to open Creator Studio with ${raw.shortName}'s timer and marking rules pre-configured.`,
+      },
+    ],
+    ...(raw.competeGoal ? { competeGoal: raw.competeGoal } : {}),
+  };
+}
+
+const detailedSlugSet = new Set(CORE_DETAILED_EXAMS.map((e) => e.slug.toLowerCase()));
+const catalogEntries = catalogJson as CompactCatalogEntry[];
+
+const hydratedExtras: ExamItem[] = catalogEntries
+  .filter((c) => !detailedSlugSet.has(c.slug.toLowerCase()))
+  .map(hydrateExamEntry);
+
+export const ALL_EXAMS: ExamItem[] = [...CORE_DETAILED_EXAMS, ...hydratedExtras];
+
+export const CORE_EXAM_SLUGS: string[] = CORE_DETAILED_EXAMS.map((e) => e.slug);
+
+const EXAM_BY_SLUG_MAP = new Map<string, ExamItem>(
+  ALL_EXAMS.map((e) => [e.slug.toLowerCase(), e])
+);
+
 /**
- * Helper to fetch exam by slug
+ * Helper to fetch exam by slug (O(1) lookup across all 700+ portals)
  */
 export function getExamBySlug(slug: string): ExamItem | undefined {
-  return ALL_EXAMS.find((e) => e.slug.toLowerCase() === slug.toLowerCase());
+  return EXAM_BY_SLUG_MAP.get(slug.toLowerCase());
 }
 
 /**
@@ -3591,19 +3779,24 @@ export function getExamPYQs(exam: ExamItem): PyqItem[] {
 }
 
 /**
- * Categories list for filters & Mega-Menu (matching Testbook.com/exams layout)
+ * All 16 Exam Categories for Filters & Mega-Menu
  */
 export const EXAM_CATEGORIES: { id: ExamCategoryId | 'ALL'; label: string; icon: string; tagline: string }[] = [
-  { id: 'ALL', label: 'All Exams', icon: '🌐', tagline: 'Every national & competitive exam portal' },
-  { id: 'SSC', label: 'SSC Exams', icon: '📊', tagline: 'CGL, CHSL, GD, MTS, CPO, Steno' },
-  { id: 'BANKING', label: 'Banking Exams', icon: '🏦', tagline: 'IBPS PO, SBI PO, Clerk, RRB, RBI, LIC' },
-  { id: 'TEACHING', label: 'Teaching Exams', icon: '🍎', tagline: 'CTET, KVS, UPTET' },
-  { id: 'CIVIL_SERVICES', label: 'Civil Services Exam', icon: '🏛️', tagline: 'UPSC CSE' },
-  { id: 'RAILWAYS', label: 'Railways Exams', icon: '🚆', tagline: 'RRB NTPC, Group D, ALP, JE' },
-  { id: 'ENGINEERING', label: 'Engineering Recruitment Exams', icon: '📐', tagline: 'JEE Main, Advanced, GATE, SSC JE' },
-  { id: 'DEFENCE', label: 'Defence Exams', icon: '🛡️', tagline: 'NDA, CDS, AFCAT' },
-  { id: 'STATE_GOVT', label: 'State Govt. Exams', icon: '📜', tagline: 'UPPSC PCS, BPSC CCE, MPSC' },
-  { id: 'POLICE', label: 'Police Exams', icon: '🚓', tagline: 'UP Police, Delhi Police, Bihar, RPF, Rajasthan, MP, MH' },
-  { id: 'MEDICAL', label: 'Medical & Healthcare', icon: '🩺', tagline: 'NEET-PG, INI-CET, NEET-SS, NORCET, CMS, USMLE' },
-  { id: 'MANAGEMENT', label: 'Management & UG', icon: '📈', tagline: 'CAT MBA, CUET UG' },
+  { id: 'ALL', label: 'All Exams', icon: 'ALL', tagline: 'Every national & state exam portal' },
+  { id: 'SSC', label: 'SSC Exams', icon: 'SSC', tagline: 'CGL, CHSL, GD, MTS, CPO, Steno' },
+  { id: 'BANKING', label: 'Banking Exams', icon: 'BNK', tagline: 'IBPS PO, SBI PO, Clerk, RRB, RBI' },
+  { id: 'INSURANCE', label: 'Insurance Exams', icon: 'INS', tagline: 'LIC AAO, ADO, NIACL, ESIC, UIIC' },
+  { id: 'TEACHING', label: 'Teaching Exams', icon: 'TCH', tagline: 'CTET, KVS, DSSSB, BPSC TRE, UGC NET' },
+  { id: 'CIVIL_SERVICES', label: 'Civil Services Exam', icon: 'IAS', tagline: 'UPSC CSE, EPFO, CAPF, IFoS' },
+  { id: 'RAILWAYS', label: 'Railways Exams', icon: 'RLY', tagline: 'RRB NTPC, Group D, ALP, JE, Metro' },
+  { id: 'ENGINEERING', label: 'Engineering Recruitment Exams', icon: 'ENG', tagline: 'JEE, GATE, SSC JE, ISRO, DRDO, PSUs' },
+  { id: 'DEFENCE', label: 'Defence Exams', icon: 'DEF', tagline: 'NDA, CDS, AFCAT, Agniveer, CAPF' },
+  { id: 'STATE_GOVT', label: 'State Govt. Exams', icon: 'PSC', tagline: 'UPPSC, BPSC, RPSC, MPSC, WBCS, TNPSC' },
+  { id: 'POLICE', label: 'Police Exams', icon: 'POL', tagline: 'UP Police, Delhi Police, Bihar, RPF, MH' },
+  { id: 'MEDICAL', label: 'Medical & Healthcare', icon: 'MED', tagline: 'NEET-PG, INI-CET, NEET-SS, CMS, USMLE' },
+  { id: 'NURSING', label: 'Nursing Exams', icon: 'NRS', tagline: 'AIIMS NORCET, RRB Nurse, ESIC, CHO' },
+  { id: 'JUDICIARY', label: 'Judiciary & Law Exams', icon: 'LAW', tagline: 'CLAT, AILET, AIBE, State Civil Judge' },
+  { id: 'REGULATORY', label: 'Regulatory & Other Govt', icon: 'REG', tagline: 'SEBI, NABARD, FCI, EPFO, IB ACIO' },
+  { id: 'MANAGEMENT', label: 'Management & CUET', icon: 'MBA', tagline: 'CAT, XAT, CUET UG/PG, IPMAT, JAM' },
+  { id: 'PLACEMENT', label: 'Commerce & Placement', icon: 'JOB', tagline: 'CA, CS, CMA, TCS NQT, Tech Hiring' },
 ];

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { ALL_EXAMS, EXAM_CATEGORIES } from '@/lib/examsData';
+import { ExamEmblem } from '@/components/ExamEmblem';
 import {
   ShieldCheck,
   Users,
@@ -16,7 +17,6 @@ import {
   PlusCircle,
   Search,
   Crown,
-  Sparkles,
   ExternalLink,
   RefreshCw,
   Archive,
@@ -434,16 +434,16 @@ export default function AdminPanelPage() {
   // Admin Access Gate
   if (!user || user.role !== 'ADMIN') {
     return (
-      <div className="flex-1 flex items-center justify-center py-16 px-4 bg-zinc-50 dark:bg-zinc-950">
-        <div className="max-w-md w-full p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl text-center space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
-            <ShieldCheck className="w-8 h-8" />
+      <div className="flex-1 flex items-center justify-center py-16 px-4 bg-slate-50 dark:bg-zinc-950">
+        <div className="max-w-md w-full p-8 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm text-center space-y-5">
+          <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
+            <ShieldCheck className="w-6 h-6" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-black text-zinc-900 dark:text-white">
+            <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
               GrandTest Admin Console
             </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
               {user
                 ? `You are currently signed in as ${user.name} (${user.role}). Administrator privileges are required to manage users, platform tests, and QBank data.`
                 : 'Sign in with an Administrator account to access user management, test moderation, Compete QBank curation, and analytics.'}
@@ -455,15 +455,15 @@ export default function AdminPanelPage() {
               type="button"
               onClick={handleDemoAdminSignIn}
               disabled={signingInAdmin}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-xs shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
             >
-              <Zap className="w-4 h-4 fill-amber-300 text-amber-300" />
-              <span>{signingInAdmin ? 'Signing in...' : '1-Click Sign In as Demo Admin'}</span>
+              <ShieldCheck className="w-4 h-4" />
+              <span>{signingInAdmin ? 'Signing in...' : 'Sign In as Demo Admin'}</span>
             </button>
 
             <Link
               href="/auth?mode=login"
-              className="block w-full py-2.5 px-4 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+              className="block w-full py-2.5 px-4 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors"
             >
               Sign In with Email & Password
             </Link>
@@ -538,13 +538,13 @@ export default function AdminPanelPage() {
         >
           {!collapsed && (
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-black text-zinc-900 dark:text-white truncate">Admin Console</div>
-                <div className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 truncate">
-                  GrandTest Control
+                <div className="text-sm font-bold text-slate-900 dark:text-white truncate">Admin Console</div>
+                <div className="text-[10px] font-medium text-slate-500 dark:text-zinc-400 truncate">
+                  Platform Control
                 </div>
               </div>
             </div>
@@ -595,8 +595,8 @@ export default function AdminPanelPage() {
                       collapsed ? 'justify-center px-2' : 'justify-between px-3'
                     } py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-white'
+                        ? 'bg-blue-600 text-white'
+                        : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/70 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -817,8 +817,8 @@ export default function AdminPanelPage() {
 
                     <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2">
                       <div className="flex items-center justify-between text-xs text-zinc-500">
-                        <span className="font-semibold">Total Questions & AI Keys</span>
-                        <Sparkles className="w-4 h-4 text-violet-500" />
+                        <span className="font-semibold">Total Questions & Keys</span>
+                        <CheckCircle2 className="w-4 h-4 text-blue-600" />
                       </div>
                       <div className="text-3xl font-black text-zinc-900 dark:text-white">{overview.questions.total}</div>
                       <div className="text-[11px] text-zinc-500">
@@ -1541,42 +1541,45 @@ export default function AdminPanelPage() {
 
         {/* ==================== TAB 5: EXAM PORTALS CATALOG ==================== */}
         {activeTab === 'EXAMS' && (
-          <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-5">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Filter exam hubs by name, slug, or stream..."
                   value={examSearch}
                   onChange={(e) => setExamSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
+                  className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800"
                 />
               </div>
               <select
                 value={examCatFilter}
                 onChange={(e) => setExamCatFilter(e.target.value)}
-                className="px-3 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-semibold"
+                className="px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-semibold"
               >
                 {EXAM_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.icon} {c.label}
+                    {c.label}
                   </option>
                 ))}
               </select>
             </div>
 
+            <div className="text-xs text-slate-500">
+              Showing {Math.min(filteredExams.length, 60)} of {filteredExams.length} exam portals
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredExams.map((ex) => (
+              {filteredExams.slice(0, 60).map((ex) => (
                 <div
                   key={ex.slug}
-                  className="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30 flex items-center justify-between gap-3"
+                  className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-2xl shrink-0">{ex.icon}</span>
+                    <ExamEmblem shortName={ex.shortName} category={ex.category} size="md" />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-zinc-900 dark:text-white truncate">{ex.shortName}</div>
-                      <div className="text-[10px] font-mono text-zinc-500 truncate">/{ex.slug}</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{ex.shortName}</div>
+                      <div className="text-[10px] font-mono text-slate-500 truncate">/{ex.slug}</div>
                       <div className="text-[10px] text-emerald-600 dark:text-emerald-400 truncate">
                         {ex.specs.markingScheme}
                       </div>
@@ -1585,13 +1588,13 @@ export default function AdminPanelPage() {
                   <div className="flex items-center gap-1.5 shrink-0">
                     <Link
                       href={`/create?exam=${ex.slug}`}
-                      className="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold"
+                      className="px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[11px] font-bold"
                     >
                       Host
                     </Link>
                     <Link
                       href={`/${ex.slug}`}
-                      className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-indigo-600"
+                      className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-500 hover:text-blue-600"
                       title={`Open /${ex.slug}`}
                     >
                       <Globe className="w-3.5 h-3.5" />
