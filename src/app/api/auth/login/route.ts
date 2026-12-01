@@ -29,13 +29,13 @@ export async function POST(req: Request) {
       id: user.id,
       name: user.name,
       email: user.email,
-      role: user.role as 'CREATOR' | 'STUDENT',
+      role: user.role as 'ADMIN' | 'CREATOR' | 'STUDENT',
     });
 
     const cookie = getCookieConfig();
     const response = NextResponse.json({
       success: true,
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      user: { id: user.id, name: user.name, email: user.email, role: user.role, isPremium: user.isPremium },
     });
 
     response.cookies.set(cookie.name, token, cookie.options);

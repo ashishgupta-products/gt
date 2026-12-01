@@ -5,7 +5,7 @@ import { aiSolveQuestions } from '@/lib/aiParser';
 export async function POST(req: Request) {
   try {
     const session = await getSession();
-    if (!session || session.role !== 'CREATOR') {
+    if (!session || (session.role !== 'CREATOR' && session.role !== 'ADMIN')) {
       return NextResponse.json({ error: 'Unauthorized: Creator access required' }, { status: 401 });
     }
 

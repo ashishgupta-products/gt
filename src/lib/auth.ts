@@ -10,7 +10,7 @@ export interface UserSession {
   id: string;
   name: string;
   email: string;
-  role: 'CREATOR' | 'STUDENT';
+  role: 'ADMIN' | 'CREATOR' | 'STUDENT';
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -45,8 +45,19 @@ export async function getCurrentUser() {
   if (!session) return null;
   return prisma.user.findUnique({
     where: { id: session.id },
-    select: { id: true, name: true, email: true, role: true, createdAt: true },
+    select: { id: true, name: true, email: true, role: true, isPremium: true, createdAt: true },
   });
+}
+
+export async function requireAdmin() {
+  const session = await getSession();
+  if (!session) return null;
+  const user = await prisma.user.findUnique({
+    where: { id: session.id },
+    select: { id: true, name: true, email: true, role: true },
+  });
+  if (!user || user.role !== 'ADMIN') return null;
+  return user;
 }
 
 export function getCookieConfig() {

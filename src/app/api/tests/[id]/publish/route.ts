@@ -7,7 +7,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { id } = await params;
     const session = await getSession();
 
-    if (!session || session.role !== 'CREATOR') {
+    if (!session || (session.role !== 'CREATOR' && session.role !== 'ADMIN')) {
       return NextResponse.json({ error: 'Unauthorized: Creator access required' }, { status: 401 });
     }
 
@@ -16,7 +16,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       include: { _count: { select: { questions: true } } },
     });
 
-    if (!test || test.creatorId !== session.id) {
+    if (!test || (test.creatorId !== session.id && session.role !== 'ADMIN')) {
       return NextResponse.json({ error: 'Test not found or access denied' }, { status: 404 });
     }
 

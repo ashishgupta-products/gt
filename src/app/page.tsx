@@ -134,7 +134,7 @@ export default function HomePage() {
               href="/exams"
               className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
             >
-              <span>Explore All 10+ Exams</span>
+              <span>Explore All {ALL_EXAMS.length} Exams</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -143,7 +143,7 @@ export default function HomePage() {
             {ALL_EXAMS.map((ex) => (
               <Link
                 key={ex.slug}
-                href={`/exams/${ex.slug}`}
+                href={`/${ex.slug}`}
                 className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 text-zinc-800 dark:text-zinc-200 text-xs font-semibold shrink-0 shadow-xs hover:scale-105 transition-all"
               >
                 <span className="text-base">{ex.icon}</span>

@@ -7,14 +7,15 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'CREATOR' | 'STUDENT';
+  role: 'ADMIN' | 'CREATOR' | 'STUDENT';
+  isPremium?: boolean;
 }
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  loginDemo: (role: 'CREATOR' | 'STUDENT') => Promise<{ success: boolean; error?: string }>;
+  loginDemo: (role: 'ADMIN' | 'CREATOR' | 'STUDENT') => Promise<{ success: boolean; error?: string }>;
   register: (name: string, email: string, password: string, role: 'CREATOR' | 'STUDENT') => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -65,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const loginDemo = async (role: 'CREATOR' | 'STUDENT') => {
+  const loginDemo = async (role: 'ADMIN' | 'CREATOR' | 'STUDENT') => {
     try {
       const res = await fetch('/api/auth/demo', {
         method: 'POST',

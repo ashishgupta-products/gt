@@ -27,7 +27,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       return NextResponse.json({ error: 'Test not found' }, { status: 404 });
     }
 
-    const isCreator = session && session.id === test.creatorId;
+    const isCreator = session && (session.id === test.creatorId || session.role === 'ADMIN');
 
     // Check if current user has already submitted an attempt
     let studentAttempt = null;
@@ -76,12 +76,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const { id } = await params;
     const session = await getSession();
 
-    if (!session || session.role !== 'CREATOR') {
+    if (!session || (session.role !== 'CREATOR' && session.role !== 'ADMIN')) {
       return NextResponse.json({ error: 'Unauthorized: Creator access required' }, { status: 401 });
     }
 
     const test = await prisma.test.findUnique({ where: { id } });
-    if (!test || test.creatorId !== session.id) {
+    if (!test || (test.creatorId !== session.id && session.role !== 'ADMIN')) {
       return NextResponse.json({ error: 'Test not found or permission denied' }, { status: 404 });
     }
 
@@ -150,12 +150,12 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     const { id } = await params;
     const session = await getSession();
 
-    if (!session || session.role !== 'CREATOR') {
+    if (!session || (session.role !== 'CREATOR' && session.role !== 'ADMIN')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const test = await prisma.test.findUnique({ where: { id } });
-    if (!test || test.creatorId !== session.id) {
+    if (!test || (test.creatorId !== session.id && session.role !== 'ADMIN')) {
       return NextResponse.json({ error: 'Test not found or access denied' }, { status: 404 });
     }
 

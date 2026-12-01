@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { ALL_EXAMS } from '@/lib/examsData';
@@ -82,6 +82,23 @@ export default function CreateTestPage() {
 
   // Questions State
   const [questions, setQuestions] = useState<QuestionItem[]>([]);
+
+  // Apply ?exam=slug preset from URL query when navigating from Exam Hubs
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const examParam = params.get('exam');
+    if (examParam) {
+      const ex = ALL_EXAMS.find((e) => e.slug === examParam);
+      if (ex) {
+        setTargetExamSlug(ex.slug);
+        setDurationMinutes(ex.specs.durationMinutes);
+        setPositiveMark(ex.specs.positiveMark);
+        setNegativeMark(ex.specs.negativeMark);
+        setTitle(`${ex.shortName} Full Grand Mock`);
+        setSuccessMsg(`Applied ${ex.name} preset: ${ex.specs.markingScheme}, ${ex.specs.durationText}.`);
+      }
+    }
+  }, []);
 
   // Sample quick template button
   const loadSampleQuestions = () => {

@@ -33,9 +33,9 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (session.role === 'CREATOR') {
+    if (session.role === 'CREATOR' || session.role === 'ADMIN') {
       const tests = await prisma.test.findMany({
-        where: { creatorId: session.id },
+        where: session.role === 'ADMIN' ? {} : { creatorId: session.id },
         include: {
           _count: { select: { questions: true, attempts: true } },
         },
@@ -67,7 +67,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const session = await getSession();
-    if (!session || session.role !== 'CREATOR') {
+    if (!session || (session.role !== 'CREATOR' && session.role !== 'ADMIN')) {
       return NextResponse.json({ error: 'Unauthorized: Creator access required' }, { status: 401 });
     }
 

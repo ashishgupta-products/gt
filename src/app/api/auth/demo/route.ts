@@ -4,20 +4,32 @@ import { hashPassword, createToken, getCookieConfig } from '@/lib/auth';
 
 export async function POST(req: Request) {
   try {
-    let targetRole: 'CREATOR' | 'STUDENT' = 'STUDENT';
+    let targetRole: 'ADMIN' | 'CREATOR' | 'STUDENT' = 'STUDENT';
     try {
       const body = await req.json();
       if (body?.role === 'CREATOR') {
         targetRole = 'CREATOR';
+      } else if (body?.role === 'ADMIN') {
+        targetRole = 'ADMIN';
       }
     } catch {
       // Default to STUDENT if no body or JSON error
     }
 
-    const email = targetRole === 'CREATOR' ? 'creator@grandtest.io' : 'student@grandtest.io';
-    const name = targetRole === 'CREATOR' ? 'Prof. Alan Turing' : 'Alex Johnson';
+    const email =
+      targetRole === 'ADMIN'
+        ? 'admin@grandtest.io'
+        : targetRole === 'CREATOR'
+        ? 'creator@grandtest.io'
+        : 'student@grandtest.io';
 
-    // Ensure the demo user exists in the database
+    const name =
+      targetRole === 'ADMIN'
+        ? 'GrandTest Admin'
+        : targetRole === 'CREATOR'
+        ? 'Prof. Alan Turing'
+        : 'Alex Johnson';
+
     let user = await prisma.user.findUnique({
       where: { email },
     });
@@ -30,7 +42,13 @@ export async function POST(req: Request) {
           email,
           password: hashedPassword,
           role: targetRole,
+          isPremium: targetRole === 'ADMIN',
         },
+      });
+    } else if (user.role !== targetRole) {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: { role: targetRole },
       });
     }
 
@@ -38,7 +56,7 @@ export async function POST(req: Request) {
       id: user.id,
       name: user.name,
       email: user.email,
-      role: user.role as 'CREATOR' | 'STUDENT',
+      role: user.role as 'ADMIN' | 'CREATOR' | 'STUDENT',
     });
 
     const cookie = getCookieConfig();
@@ -49,6 +67,7 @@ export async function POST(req: Request) {
         name: user.name,
         email: user.email,
         role: user.role,
+        isPremium: user.isPremium,
       },
     });
 
